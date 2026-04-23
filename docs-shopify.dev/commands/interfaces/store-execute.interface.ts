@@ -11,6 +11,12 @@ export interface storeexecute {
   '--allow-mutations'?: ''
 
   /**
+   * Local port for the GraphiQL server when no --query or --query-file is provided.
+   * @environment SHOPIFY_FLAG_GRAPHIQL_PORT
+   */
+  '--graphiql-port <value>'?: string
+
+  /**
    * Output the result as JSON. Automatically disables color output.
    * @environment SHOPIFY_FLAG_JSON
    */
@@ -23,19 +29,25 @@ export interface storeexecute {
   '--no-color'?: ''
 
   /**
+   * Do not open the GraphiQL URL in the browser automatically.
+   * @environment SHOPIFY_FLAG_NO_OPEN
+   */
+  '--no-open'?: ''
+
+  /**
    * The file name where results should be written, instead of STDOUT.
    * @environment SHOPIFY_FLAG_OUTPUT_FILE
    */
   '--output-file <value>'?: string
 
   /**
-   * The GraphQL query or mutation, as a string.
+   * The GraphQL query or mutation, as a string. Omit to open GraphiQL.
    * @environment SHOPIFY_FLAG_QUERY
    */
   '-q, --query <value>'?: string
 
   /**
-   * Path to a file containing the GraphQL query or mutation. Can't be used with --query.
+   * Path to a file containing the GraphQL query or mutation. Can't be used with --query. Omit to open GraphiQL.
    * @environment SHOPIFY_FLAG_QUERY_FILE
    */
   '--query-file <value>'?: string

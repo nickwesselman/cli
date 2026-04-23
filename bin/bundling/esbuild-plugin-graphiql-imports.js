@@ -5,8 +5,8 @@ const GraphiQLImportsPlugin = {
   setup(build) {
     // GraphiQL uses require.resolve with paths that won't work with esbuild
     // We need to replace them with valid paths
-    // graphiql/server.ts uses require.resolve('@shopify/app/assets/...'). The bundled CLI does not ship
-    // @shopify/app as a dependency; assets are copied to dist/assets. Rewrite to paths relative to bundled
+    // graphiql/server.ts uses require.resolve('@shopify/cli-kit/assets/...'). The bundled CLI does not ship
+    // @shopify/cli-kit as a dependency; assets are copied to dist/assets. Rewrite to paths relative to bundled
     // command files under dist/cli/commands/** (e.g. app/dev.js -> ../../../assets/graphiql/...).
     build.onLoad({filter: /[/\\]graphiql[/\\]server\.[cm]?[jt]s$/}, async (args) => {
       const contents = await readFile(args.path, 'utf8')
@@ -16,8 +16,8 @@ const GraphiQLImportsPlugin = {
       return {
         loader,
         contents: contents
-          .replace('@shopify/app/assets/graphiql/favicon.ico', '../../../assets/graphiql/favicon.ico')
-          .replace('@shopify/app/assets/graphiql/style.css', '../../../assets/graphiql/style.css'),
+          .replace('@shopify/cli-kit/assets/graphiql/favicon.ico', '../../../assets/graphiql/favicon.ico')
+          .replace('@shopify/cli-kit/assets/graphiql/style.css', '../../../assets/graphiql/style.css'),
       }
     })
   },

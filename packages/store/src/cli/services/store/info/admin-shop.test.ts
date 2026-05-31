@@ -1,14 +1,11 @@
 import {fetchAdminShop} from './admin-shop.js'
 import {prepareAdminStoreGraphQLContext} from '../execute/admin-context.js'
-import {graphqlRequest} from '@shopify/cli-kit/node/api/graphql'
+import {adminRequestDoc} from '@shopify/cli-kit/node/api/admin'
 import {AbortError} from '@shopify/cli-kit/node/error'
 import {describe, test, expect, vi, beforeEach} from 'vitest'
 
 vi.mock('../execute/admin-context.js')
-vi.mock('@shopify/cli-kit/node/api/graphql')
-vi.mock('@shopify/cli-kit/node/api/admin', () => ({
-  adminUrl: (fqdn: string, version: string) => `https://${fqdn}/admin/api/${version}/graphql.json`,
-}))
+vi.mock('@shopify/cli-kit/node/api/admin')
 
 const SHOP = 'shop.myshopify.com'
 
@@ -41,7 +38,7 @@ describe('fetchAdminShop', () => {
 
   test('returns mapped shop fields on success', async () => {
     vi.mocked(prepareAdminStoreGraphQLContext).mockResolvedValueOnce(adminContext() as never)
-    vi.mocked(graphqlRequest).mockResolvedValueOnce({
+    vi.mocked(adminRequestDoc).mockResolvedValueOnce({
       shop: {
         shopOwnerName: 'Alice',
         ianaTimezone: 'America/New_York',
@@ -64,7 +61,7 @@ describe('fetchAdminShop', () => {
 
   test('omits shopifyPlus when the features object is absent', async () => {
     vi.mocked(prepareAdminStoreGraphQLContext).mockResolvedValueOnce(adminContext() as never)
-    vi.mocked(graphqlRequest).mockResolvedValueOnce({
+    vi.mocked(adminRequestDoc).mockResolvedValueOnce({
       shop: {
         shopOwnerName: 'Bob',
         ianaTimezone: null,
@@ -82,7 +79,7 @@ describe('fetchAdminShop', () => {
 
   test('returns skipped with the error message when the Admin request fails', async () => {
     vi.mocked(prepareAdminStoreGraphQLContext).mockResolvedValueOnce(adminContext() as never)
-    vi.mocked(graphqlRequest).mockRejectedValueOnce(new Error('network down'))
+    vi.mocked(adminRequestDoc).mockRejectedValueOnce(new Error('network down'))
 
     const result = await fetchAdminShop(SHOP)
     expect(result.skipped).toBe(true)

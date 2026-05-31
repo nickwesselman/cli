@@ -1,33 +1,13 @@
+import {StoreInfoAdminShop} from '../../../api/graphql/admin/generated/store-info-admin-shop.js'
 import {prepareAdminStoreGraphQLContext} from '../execute/admin-context.js'
-import {adminUrl} from '@shopify/cli-kit/node/api/admin'
-import {graphqlRequest} from '@shopify/cli-kit/node/api/graphql'
+import {adminRequestDoc} from '@shopify/cli-kit/node/api/admin'
 import {AbortError} from '@shopify/cli-kit/node/error'
 import {compact} from '@shopify/cli-kit/common/object'
 import type {AdminShopFetchOutcome, AdminShopFields} from './types.js'
-
-const ADMIN_SHOP_QUERY = `
-  query StoreInfoAdminShop {
-    shop {
-      shopOwnerName
-      ianaTimezone
-      setupRequired
-      features {
-        shopifyPlus
-      }
-    }
-  }
-`
-
-interface AdminShopResponse {
-  shop: {
-    shopOwnerName?: string | null
-    ianaTimezone?: string | null
-    setupRequired?: boolean | null
-    features?: {
-      shopifyPlus?: boolean | null
-    } | null
-  }
-}
+import type {
+  StoreInfoAdminShopQuery,
+  StoreInfoAdminShopQueryVariables,
+} from '../../../api/graphql/admin/generated/store-info-admin-shop.js'
 
 export async function fetchAdminShop(store: string): Promise<AdminShopFetchOutcome> {
   let context
@@ -41,11 +21,11 @@ export async function fetchAdminShop(store: string): Promise<AdminShopFetchOutco
   }
 
   try {
-    const response = await graphqlRequest<AdminShopResponse>({
-      query: ADMIN_SHOP_QUERY,
-      api: 'Admin',
-      url: adminUrl(context.adminSession.storeFqdn, context.version, context.adminSession),
-      token: context.adminSession.token,
+    const response = await adminRequestDoc<StoreInfoAdminShopQuery, StoreInfoAdminShopQueryVariables>({
+      query: StoreInfoAdminShop,
+      session: context.adminSession,
+      version: context.version,
+      variables: {},
       responseOptions: {handleErrors: false},
     })
 
@@ -62,7 +42,7 @@ export async function fetchAdminShop(store: string): Promise<AdminShopFetchOutco
   }
 }
 
-function mapAdminShop(shop: AdminShopResponse['shop']): AdminShopFields {
+function mapAdminShop(shop: StoreInfoAdminShopQuery['shop']): AdminShopFields {
   return compact({
     shopOwnerName: shop.shopOwnerName,
     ianaTimezone: shop.ianaTimezone,

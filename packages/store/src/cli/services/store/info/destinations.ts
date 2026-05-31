@@ -1,59 +1,23 @@
+import {StoreInfoDestinations} from '../../../api/graphql/business-platform-destinations/generated/store-info-destinations.js'
+import {StoreInfoOwningOrg} from '../../../api/graphql/business-platform-destinations/generated/store-info-owning-org.js'
 import {AbortError} from '@shopify/cli-kit/node/error'
-import {businessPlatformRequest} from '@shopify/cli-kit/node/api/business-platform'
+import {businessPlatformRequestDoc} from '@shopify/cli-kit/node/api/business-platform'
 import {ensureAuthenticatedBusinessPlatform} from '@shopify/cli-kit/node/session'
 import {numericIdFromEncodedGid} from '@shopify/cli-kit/common/gid'
 import {extractHost, extractMyshopifyHandle} from '@shopify/cli-kit/common/url'
+import type {
+  StoreInfoDestinationsQuery,
+  StoreInfoDestinationsQueryVariables,
+} from '../../../api/graphql/business-platform-destinations/generated/store-info-destinations.js'
+import type {
+  StoreInfoOwningOrgQuery,
+  StoreInfoOwningOrgQueryVariables,
+} from '../../../api/graphql/business-platform-destinations/generated/store-info-owning-org.js'
 import type {DestinationNode, DestinationsContext, OwningOrgInternal, StoreInfoFieldError} from './types.js'
 
-const DESTINATIONS_QUERY = `
-  query StoreInfoDestinations($search: String!) {
-    currentUserAccount {
-      destinations(search: $search, shopsOnly: true, first: 25) {
-        nodes {
-          id
-          publicId
-          name
-          handle
-          shortName
-          primaryDomain
-          webUrl
-          status
-          accountStatus
-          isAppDevelopment
-          lastAccess
-        }
-      }
-    }
-  }
-`
-
-const ORGANIZATION_FOR_DESTINATION_QUERY = `
-  query StoreInfoOwningOrg($destinationPublicId: DestinationPublicID!) {
-    currentUserAccount {
-      organizationForDestination(destinationPublicId: $destinationPublicId) {
-        id
-        name
-      }
-    }
-  }
-`
-
-export interface DestinationsQueryResponse {
-  currentUserAccount?: {
-    destinations: {
-      nodes: DestinationNode[]
-    }
-  } | null
-}
-
-export interface OrganizationForDestinationResponse {
-  currentUserAccount?: {
-    organizationForDestination?: {
-      id: string
-      name: string
-    } | null
-  } | null
-}
+type DestinationNodeFromQuery = NonNullable<
+  StoreInfoDestinationsQuery['currentUserAccount']
+>['destinations']['nodes'][number]
 
 interface FetchDestinationsContextOptions {
   store: string
@@ -62,14 +26,24 @@ interface FetchDestinationsContextOptions {
 
 export async function fetchDestinationsContext(options: FetchDestinationsContextOptions): Promise<DestinationsContext> {
   const token = options.token ?? (await ensureAuthenticatedBusinessPlatform())
+  const unauthorizedHandler = {
+    type: 'token_refresh' as const,
+    handler: async () => {
+      const newToken = await ensureAuthenticatedBusinessPlatform()
+      return {token: newToken}
+    },
+  }
 
   // BP's destinations.search matches against handle/name; using the subdomain widens the hit
   // rate vs. passing the full FQDN.
   const lowerStore = options.store.toLowerCase()
   const subdomain = lowerStore.replace(/\.myshopify\.com$/, '')
 
-  const response = await businessPlatformRequest<DestinationsQueryResponse>(DESTINATIONS_QUERY, token, {
-    search: subdomain,
+  const response = await businessPlatformRequestDoc<StoreInfoDestinationsQuery, StoreInfoDestinationsQueryVariables>({
+    query: StoreInfoDestinations,
+    token,
+    variables: {search: subdomain},
+    unauthorizedHandler,
   })
 
   const nodes = response.currentUserAccount?.destinations.nodes ?? []
@@ -87,18 +61,22 @@ export async function fetchDestinationsContext(options: FetchDestinationsContext
   const canonicalHandle = extractMyshopifyHandle(matchedNode.primaryDomain) ?? extractMyshopifyHandle(matchedNode.webUrl)
   const matched: DestinationNode = {
     ...matchedNode,
-    handle: canonicalHandle ?? matchedNode.handle,
+    id: String(matchedNode.id),
+    publicId: String(matchedNode.publicId),
+    lastAccess: matchedNode.lastAccess == null ? null : String(matchedNode.lastAccess),
+    handle: canonicalHandle ?? matchedNode.handle ?? null,
   }
 
   let owningOrg: OwningOrgInternal | undefined
   let owningOrgError: StoreInfoFieldError | undefined
 
   try {
-    const orgResponse = await businessPlatformRequest<OrganizationForDestinationResponse>(
-      ORGANIZATION_FOR_DESTINATION_QUERY,
+    const orgResponse = await businessPlatformRequestDoc<StoreInfoOwningOrgQuery, StoreInfoOwningOrgQueryVariables>({
+      query: StoreInfoOwningOrg,
       token,
-      {destinationPublicId: matched.publicId},
-    )
+      variables: {destinationPublicId: matched.publicId},
+      unauthorizedHandler,
+    })
     const org = orgResponse.currentUserAccount?.organizationForDestination
     if (org) {
       const decodedId = org.id ? numericIdFromEncodedGid(org.id) : undefined
@@ -127,7 +105,7 @@ export async function fetchDestinationsContext(options: FetchDestinationsContext
   }
 }
 
-function matchesStore(node: DestinationNode, lowerStore: string): boolean {
+function matchesStore(node: DestinationNodeFromQuery, lowerStore: string): boolean {
   // BP returns URL strings (sometimes with scheme, sometimes bare) in primaryDomain/webUrl;
   // extract the hostname and compare. handle/shortName are unreliable (often null or an
   // abbreviation rather than the myshopify subdomain).

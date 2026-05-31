@@ -1,6 +1,5 @@
 import {fetchDestinationsContext} from './destinations.js'
-import type {DestinationsQueryResponse, OrganizationForDestinationResponse} from './destinations.js'
-import {businessPlatformRequest} from '@shopify/cli-kit/node/api/business-platform'
+import {businessPlatformRequestDoc} from '@shopify/cli-kit/node/api/business-platform'
 import {ensureAuthenticatedBusinessPlatform} from '@shopify/cli-kit/node/session'
 import {AbortError} from '@shopify/cli-kit/node/error'
 import {describe, test, expect, vi, beforeEach} from 'vitest'
@@ -34,9 +33,9 @@ describe('fetchDestinationsContext', () => {
   })
 
   test('throws AbortError when no destination matches the domain', async () => {
-    vi.mocked(businessPlatformRequest).mockResolvedValueOnce({
+    vi.mocked(businessPlatformRequestDoc).mockResolvedValueOnce({
       currentUserAccount: {destinations: {nodes: []}},
-    } as DestinationsQueryResponse)
+    } as never)
 
     const err = await fetchDestinationsContext({store: SHOP}).catch((e: unknown) => e)
     expect(err).toBeInstanceOf(AbortError)
@@ -44,7 +43,7 @@ describe('fetchDestinationsContext', () => {
   })
 
   test('throws AbortError when domain match is missing from results', async () => {
-    vi.mocked(businessPlatformRequest).mockResolvedValueOnce({
+    vi.mocked(businessPlatformRequestDoc).mockResolvedValueOnce({
       currentUserAccount: {
         destinations: {
           nodes: [
@@ -55,7 +54,7 @@ describe('fetchDestinationsContext', () => {
           ],
         },
       },
-    } as DestinationsQueryResponse)
+    } as never)
 
     const err = await fetchDestinationsContext({store: SHOP}).catch((e: unknown) => e)
     expect(err).toBeInstanceOf(AbortError)
@@ -63,7 +62,7 @@ describe('fetchDestinationsContext', () => {
   })
 
   test('derives canonical myshopify handle from primaryDomain when BP returns handle: null', async () => {
-    vi.mocked(businessPlatformRequest)
+    vi.mocked(businessPlatformRequestDoc)
       .mockResolvedValueOnce({
         currentUserAccount: {
           destinations: {
@@ -77,10 +76,10 @@ describe('fetchDestinationsContext', () => {
             ],
           },
         },
-      } as DestinationsQueryResponse)
+      } as never)
       .mockResolvedValueOnce({
         currentUserAccount: {organizationForDestination: {id: 'gid', name: 'Org'}},
-      } as OrganizationForDestinationResponse)
+      } as never)
 
     const ctx = await fetchDestinationsContext({store: SHOP})
 
@@ -88,24 +87,24 @@ describe('fetchDestinationsContext', () => {
   })
 
   test('searches BP with the subdomain rather than the full FQDN', async () => {
-    vi.mocked(businessPlatformRequest)
+    vi.mocked(businessPlatformRequestDoc)
       .mockResolvedValueOnce({
         currentUserAccount: {destinations: {nodes: [destinationNode()]}},
-      } as DestinationsQueryResponse)
+      } as never)
       .mockResolvedValueOnce({
         currentUserAccount: {organizationForDestination: {id: 'gid', name: 'Org'}},
-      } as OrganizationForDestinationResponse)
+      } as never)
 
     await fetchDestinationsContext({store: SHOP})
 
-    expect(vi.mocked(businessPlatformRequest).mock.calls[0]?.[2]).toEqual({search: 'shop'})
+    expect(vi.mocked(businessPlatformRequestDoc).mock.calls[0]?.[0].variables).toEqual({search: 'shop'})
   })
 
   test('returns destination + owning org on success', async () => {
-    vi.mocked(businessPlatformRequest)
+    vi.mocked(businessPlatformRequestDoc)
       .mockResolvedValueOnce({
         currentUserAccount: {destinations: {nodes: [destinationNode()]}},
-      } as DestinationsQueryResponse)
+      } as never)
       .mockResolvedValueOnce({
         currentUserAccount: {
           organizationForDestination: {
@@ -113,7 +112,7 @@ describe('fetchDestinationsContext', () => {
             name: 'Acme Org',
           },
         },
-      } as OrganizationForDestinationResponse)
+      } as never)
 
     const ctx = await fetchDestinationsContext({store: SHOP})
 
@@ -123,10 +122,10 @@ describe('fetchDestinationsContext', () => {
   })
 
   test('records owning_org field error when the org request throws', async () => {
-    vi.mocked(businessPlatformRequest)
+    vi.mocked(businessPlatformRequestDoc)
       .mockResolvedValueOnce({
         currentUserAccount: {destinations: {nodes: [destinationNode()]}},
-      } as DestinationsQueryResponse)
+      } as never)
       .mockRejectedValueOnce(new Error('boom'))
 
     const ctx = await fetchDestinationsContext({store: SHOP})
@@ -140,13 +139,13 @@ describe('fetchDestinationsContext', () => {
   })
 
   test('records owning_org field error when the org is missing from response', async () => {
-    vi.mocked(businessPlatformRequest)
+    vi.mocked(businessPlatformRequestDoc)
       .mockResolvedValueOnce({
         currentUserAccount: {destinations: {nodes: [destinationNode()]}},
-      } as DestinationsQueryResponse)
+      } as never)
       .mockResolvedValueOnce({
         currentUserAccount: {organizationForDestination: null},
-      } as OrganizationForDestinationResponse)
+      } as never)
 
     const ctx = await fetchDestinationsContext({store: SHOP})
 
@@ -155,16 +154,16 @@ describe('fetchDestinationsContext', () => {
   })
 
   test('uses a provided token without re-authenticating', async () => {
-    vi.mocked(businessPlatformRequest).mockResolvedValueOnce({
+    vi.mocked(businessPlatformRequestDoc).mockResolvedValueOnce({
       currentUserAccount: {destinations: {nodes: [destinationNode()]}},
-    } as DestinationsQueryResponse)
-    vi.mocked(businessPlatformRequest).mockResolvedValueOnce({
+    } as never)
+    vi.mocked(businessPlatformRequestDoc).mockResolvedValueOnce({
       currentUserAccount: {organizationForDestination: {id: 'gid', name: 'O'}},
-    } as OrganizationForDestinationResponse)
+    } as never)
 
     await fetchDestinationsContext({store: SHOP, token: 'preset'})
 
     expect(ensureAuthenticatedBusinessPlatform).not.toHaveBeenCalled()
-    expect(vi.mocked(businessPlatformRequest).mock.calls[0]?.[1]).toBe('preset')
+    expect(vi.mocked(businessPlatformRequestDoc).mock.calls[0]?.[0].token).toBe('preset')
   })
 })

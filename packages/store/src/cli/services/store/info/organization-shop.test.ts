@@ -1,6 +1,5 @@
 import {fetchOrganizationShop} from './organization-shop.js'
-import type {OrganizationShopResponse} from './organization-shop.js'
-import {businessPlatformOrganizationsRequest} from '@shopify/cli-kit/node/api/business-platform'
+import {businessPlatformOrganizationsRequestDoc} from '@shopify/cli-kit/node/api/business-platform'
 import {ensureAuthenticatedBusinessPlatform} from '@shopify/cli-kit/node/session'
 import {BugError} from '@shopify/cli-kit/node/error'
 import {describe, test, expect, vi, beforeEach} from 'vitest'
@@ -33,13 +32,13 @@ describe('fetchOrganizationShop', () => {
   })
 
   test('returns the matched shop node', async () => {
-    vi.mocked(businessPlatformOrganizationsRequest).mockResolvedValueOnce({
+    vi.mocked(businessPlatformOrganizationsRequestDoc).mockResolvedValueOnce({
       organization: {
         id: 'gid',
         name: 'Acme',
         accessibleShops: {edges: [{node: shopNode()}]},
       },
-    } as OrganizationShopResponse)
+    } as never)
 
     const shop = await fetchOrganizationShop({store: SHOP, organizationId: ORG_ID})
     expect(shop.name).toBe('My Shop')
@@ -47,25 +46,25 @@ describe('fetchOrganizationShop', () => {
   })
 
   test('throws BugError when no shop matches the domain', async () => {
-    vi.mocked(businessPlatformOrganizationsRequest).mockResolvedValueOnce({
+    vi.mocked(businessPlatformOrganizationsRequestDoc).mockResolvedValueOnce({
       organization: {
         id: 'gid',
         name: 'Acme',
         accessibleShops: {edges: [{node: shopNode({primaryDomain: 'https://other.myshopify.com'})}]},
       },
-    } as OrganizationShopResponse)
+    } as never)
 
     await expect(fetchOrganizationShop({store: SHOP, organizationId: ORG_ID})).rejects.toBeInstanceOf(BugError)
   })
 
   test('passes organizationId and search variable to the request', async () => {
-    vi.mocked(businessPlatformOrganizationsRequest).mockResolvedValueOnce({
+    vi.mocked(businessPlatformOrganizationsRequestDoc).mockResolvedValueOnce({
       organization: {id: 'gid', name: 'Acme', accessibleShops: {edges: [{node: shopNode()}]}},
-    } as OrganizationShopResponse)
+    } as never)
 
     await fetchOrganizationShop({store: SHOP, organizationId: ORG_ID, token: 'preset'})
 
-    const call = vi.mocked(businessPlatformOrganizationsRequest).mock.calls[0]?.[0]
+    const call = vi.mocked(businessPlatformOrganizationsRequestDoc).mock.calls[0]?.[0]
     expect(call?.organizationId).toBe(ORG_ID)
     expect(call?.variables).toEqual({search: SHOP})
     expect(call?.token).toBe('preset')
@@ -73,7 +72,7 @@ describe('fetchOrganizationShop', () => {
   })
 
   test('throws when organization is missing', async () => {
-    vi.mocked(businessPlatformOrganizationsRequest).mockResolvedValueOnce({organization: null} as OrganizationShopResponse)
+    vi.mocked(businessPlatformOrganizationsRequestDoc).mockResolvedValueOnce({organization: null} as never)
     await expect(fetchOrganizationShop({store: SHOP, organizationId: ORG_ID})).rejects.toBeInstanceOf(BugError)
   })
 })

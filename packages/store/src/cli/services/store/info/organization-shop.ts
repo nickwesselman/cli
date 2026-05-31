@@ -1,44 +1,13 @@
+import {StoreInfoShop} from '../../../api/graphql/business-platform-organizations/generated/store-info-shop.js'
+import type {
+  StoreInfoShopQuery,
+  StoreInfoShopQueryVariables,
+} from '../../../api/graphql/business-platform-organizations/generated/store-info-shop.js'
 import {BugError} from '@shopify/cli-kit/node/error'
-import {businessPlatformOrganizationsRequest} from '@shopify/cli-kit/node/api/business-platform'
+import {businessPlatformOrganizationsRequestDoc} from '@shopify/cli-kit/node/api/business-platform'
 import {ensureAuthenticatedBusinessPlatform} from '@shopify/cli-kit/node/session'
 import {extractHost} from '@shopify/cli-kit/common/url'
 import type {OrganizationShopFields} from './types.js'
-
-const ORGANIZATION_SHOP_QUERY = `
-  query StoreInfoShop($search: String) {
-    organization {
-      id
-      name
-      accessibleShops(first: 5, search: $search) {
-        edges {
-          node {
-            name
-            primaryDomain
-            storeType
-            status
-            planName
-            planVariantName
-            billingCurrency
-            createdAt
-            shortName
-          }
-        }
-      }
-    }
-  }
-`
-
-export interface OrganizationShopResponse {
-  organization?: {
-    id: string
-    name: string
-    accessibleShops?: {
-      edges: {
-        node: OrganizationShopFields
-      }[]
-    }
-  } | null
-}
 
 interface FetchOrganizationShopOptions {
   store: string
@@ -58,8 +27,8 @@ export async function fetchOrganizationShop(
     },
   }
 
-  const response = await businessPlatformOrganizationsRequest<OrganizationShopResponse>({
-    query: ORGANIZATION_SHOP_QUERY,
+  const response = await businessPlatformOrganizationsRequestDoc<StoreInfoShopQuery, StoreInfoShopQueryVariables>({
+    query: StoreInfoShop,
     token,
     organizationId: options.organizationId,
     variables: {search: options.store},
@@ -77,5 +46,15 @@ export async function fetchOrganizationShop(
     )
   }
 
-  return matched
+  return {
+    name: matched.name,
+    primaryDomain: matched.primaryDomain ?? undefined,
+    storeType: matched.storeType ?? undefined,
+    status: matched.status,
+    planName: matched.planName ?? undefined,
+    planVariantName: matched.planVariantName ?? undefined,
+    billingCurrency: matched.billingCurrency ?? undefined,
+    createdAt: matched.createdAt == null ? undefined : String(matched.createdAt),
+    shortName: matched.shortName ?? undefined,
+  }
 }

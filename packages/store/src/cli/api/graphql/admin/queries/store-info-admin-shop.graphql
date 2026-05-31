@@ -1,0 +1,10 @@
+query StoreInfoAdminShop {
+  shop {
+    shopOwnerName
+    ianaTimezone
+    setupRequired
+    features {
+      shopifyPlus
+    }
+  }
+}

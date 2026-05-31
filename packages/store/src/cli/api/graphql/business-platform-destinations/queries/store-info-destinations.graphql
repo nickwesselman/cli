@@ -1,0 +1,19 @@
+query StoreInfoDestinations($search: String!) {
+  currentUserAccount {
+    destinations(search: $search, shopsOnly: true, first: 25) {
+      nodes {
+        id
+        publicId
+        name
+        handle
+        shortName
+        primaryDomain
+        webUrl
+        status
+        accountStatus
+        isAppDevelopment
+        lastAccess
+      }
+    }
+  }
+}

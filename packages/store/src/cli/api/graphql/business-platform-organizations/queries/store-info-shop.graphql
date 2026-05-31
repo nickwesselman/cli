@@ -1,0 +1,21 @@
+query StoreInfoShop($search: String) {
+  organization {
+    id
+    name
+    accessibleShops(first: 5, search: $search) {
+      edges {
+        node {
+          name
+          primaryDomain
+          storeType
+          status
+          planName
+          planVariantName
+          billingCurrency
+          createdAt
+          shortName
+        }
+      }
+    }
+  }
+}

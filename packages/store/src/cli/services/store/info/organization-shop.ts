@@ -1,7 +1,7 @@
-import {extractHost} from './host.js'
 import {BugError} from '@shopify/cli-kit/node/error'
 import {businessPlatformOrganizationsRequest} from '@shopify/cli-kit/node/api/business-platform'
 import {ensureAuthenticatedBusinessPlatform} from '@shopify/cli-kit/node/session'
+import {extractHost} from '@shopify/cli-kit/common/url'
 import type {OrganizationShopFields} from './types.js'
 
 const ORGANIZATION_SHOP_QUERY = `

@@ -1,8 +1,8 @@
-import {extractHost, extractMyshopifyHandle} from './host.js'
 import {AbortError} from '@shopify/cli-kit/node/error'
 import {businessPlatformRequest} from '@shopify/cli-kit/node/api/business-platform'
 import {ensureAuthenticatedBusinessPlatform} from '@shopify/cli-kit/node/session'
 import {numericIdFromEncodedGid} from '@shopify/cli-kit/common/gid'
+import {extractHost, extractMyshopifyHandle} from '@shopify/cli-kit/common/url'
 import type {DestinationNode, DestinationsContext, OwningOrgInternal, StoreInfoFieldError} from './types.js'
 
 const DESTINATIONS_QUERY = `

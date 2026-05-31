@@ -51,13 +51,17 @@ const schemas = [
     localPaths: [
       './packages/app/src/cli/api/graphql/business-platform-destinations/destinations_schema.graphql',
       './packages/organizations/src/cli/api/graphql/business-platform-destinations/destinations_schema.graphql',
+      './packages/store/src/cli/api/graphql/business-platform-destinations/destinations_schema.graphql',
     ],
   },
   {
     owner: 'shop',
     repo: 'world',
     pathToFile: 'areas/platforms/organizations/db/graphql/organizations_schema.graphql',
-    localPaths: ['./packages/app/src/cli/api/graphql/business-platform-organizations/organizations_schema.graphql'],
+    localPaths: [
+      './packages/app/src/cli/api/graphql/business-platform-organizations/organizations_schema.graphql',
+      './packages/store/src/cli/api/graphql/business-platform-organizations/organizations_schema.graphql',
+    ],
   },
   {
     owner: 'shop',
@@ -79,6 +83,7 @@ const schemas = [
       './packages/cli-kit/src/cli/api/graphql/admin/admin_schema.graphql',
       './packages/app/src/cli/api/graphql/bulk-operations/admin_schema.graphql',
       './packages/app/src/cli/api/graphql/admin/admin_schema.graphql',
+      './packages/store/src/cli/api/graphql/admin/admin_schema.graphql',
     ],
     usesLfs: true,
   },

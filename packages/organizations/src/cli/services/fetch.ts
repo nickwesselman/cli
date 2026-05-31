@@ -1,8 +1,9 @@
 import {ListOrganizations} from '../api/graphql/business-platform-destinations/generated/organizations.js'
-import {Organization, decodeOrganizationGid} from '../models/organization.js'
+import {Organization} from '../models/organization.js'
 import {businessPlatformRequestDoc} from '@shopify/cli-kit/node/api/business-platform'
 import {ensureAuthenticatedBusinessPlatform} from '@shopify/cli-kit/node/session'
 import {AbortError} from '@shopify/cli-kit/node/error'
+import {numericIdFromEncodedGid} from '@shopify/cli-kit/common/gid'
 
 export async function fetchOrganizations(): Promise<Organization[]> {
   const token = await ensureAuthenticatedBusinessPlatform()
@@ -26,7 +27,7 @@ export async function fetchOrganizations(): Promise<Organization[]> {
 
   const orgs = result.currentUserAccount.organizationsWithAccessToDestination.nodes
   return orgs.map((org) => {
-    const id = decodeOrganizationGid(org.id)
+    const id = numericIdFromEncodedGid(org.id)
     if (!id) {
       throw new AbortError(`Failed to decode organization ID from: ${org.id}`)
     }

@@ -2,7 +2,7 @@ import {extractHost, extractMyshopifyHandle} from './host.js'
 import {AbortError} from '@shopify/cli-kit/node/error'
 import {businessPlatformRequest} from '@shopify/cli-kit/node/api/business-platform'
 import {ensureAuthenticatedBusinessPlatform} from '@shopify/cli-kit/node/session'
-import {decodeOrganizationGid} from '@shopify/organizations'
+import {numericIdFromEncodedGid} from '@shopify/cli-kit/common/gid'
 import type {DestinationNode, DestinationsContext, OwningOrgInternal, StoreInfoFieldError} from './types.js'
 
 const DESTINATIONS_QUERY = `
@@ -101,7 +101,7 @@ export async function fetchDestinationsContext(options: FetchDestinationsContext
     )
     const org = orgResponse.currentUserAccount?.organizationForDestination
     if (org) {
-      const decodedId = org.id ? decodeOrganizationGid(org.id) : undefined
+      const decodedId = org.id ? numericIdFromEncodedGid(org.id) : undefined
       owningOrg = {
         name: org.name,
         ...(decodedId ? {id: decodedId} : {}),

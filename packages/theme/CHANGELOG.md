@@ -1,5 +1,15 @@
 # @shopify/theme
 
+## 4.1.1
+
+### Patch Changes
+
+- 38bc94a: Fix `theme dev` hot reload not working in the theme editor by allowing the Online Store Editor origin through the dev server's CORS policy
+- 30895ae: Bump @shopify/theme-hot-reload to address HMR issues
+- c9c2faa: Fix `theme dev` serving a same-named theme asset in response to a `/cdn/extensions/...` request. When a theme and an installed app extension shared an asset filename (e.g. `app.js`), the local dev server's theme matcher swallowed the extension URL prefix and returned the theme file. Extension asset requests now fall through to the CDN proxy (or to a locally-developed extension's filesystem) as intended.
+- 89535d6: Fix `theme dev` preview occasionally rendering the live theme by preserving the Shopify `_shopify_essential` cookie in redirects
+  - @shopify/cli-kit@4.1.1
+
 ## 4.1.0
 
 ### Patch Changes

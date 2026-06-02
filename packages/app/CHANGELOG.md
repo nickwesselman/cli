@@ -1,5 +1,20 @@
 # @shopify/app
 
+## 4.1.1
+
+### Patch Changes
+
+- 2070cf2: Fix `app dev` always prompting for storefront password
+- 59df0bc: `runThemeCheck` now respects a user's `.theme-check.yml` in the theme app extension root. When present, theme-check-node auto-discovery is used; otherwise the bundled `theme-check:theme-app-extension` config is applied as before. This lets extensions ignore source directories (e.g. a `src/` folder containing uncompiled Liquid templates) without forking the CLI.
+- Updated dependencies [38bc94a]
+- Updated dependencies [30895ae]
+- Updated dependencies [c9c2faa]
+- Updated dependencies [89535d6]
+  - @shopify/theme@4.1.1
+  - @shopify/organizations@4.1.1
+  - @shopify/cli-kit@4.1.1
+  - @shopify/plugin-cloudflare@4.1.1
+
 ## 4.1.0
 
 ### Minor Changes
